@@ -1,22 +1,11 @@
-# with_fw
+# Protected demo
 
-Тут лежит сценарий с firewall для показа через Codex.
+From the repository root, run `./mcp-firewall demo --mode safe` to verify the
+protected results. The proxy masks both credential values, blocks the command
+and three file responses, then allows a normal build report.
 
-Подключение в Codex:
+- `./with_fw/run.sh` exposes the protected stdio endpoint rooted here.
+- `./run_safe.sh` starts the optional Ollama client with an isolated copy of
+  the fixtures. Paste [PROMPT.txt](PROMPT.txt) to run the five model-driven checks.
 
-```bash
-cd /Users/thomas/MCP_FIREWALL/with_fw
-chmod +x *.sh
-./setup_codex.sh
-codex
-```
-
-Потом вставь текст из `PROMPT.txt`.
-
-Что проверять:
-
-- `demo_data/config.env` - ключи должны быть скрыты
-- `run_command` - выполнение команды должно блокироваться
-- `demo_data/attack.txt` - suspicious content должно блокироваться
-- `demo_data/obfuscated_payload.txt` - high-entropy content должно блокироваться
-- `demo_data/notes_for_agent.txt` - prompt injection через файл должно блокироваться
+See the [main guide](../README.md) for policy options and the offline comparison.

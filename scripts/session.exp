@@ -1,0 +1,47 @@
+#!/usr/bin/env expect
+# Only type input. The shell, Ollama and MCP produce every line of output.
+set timeout 100
+set env(HISTFILE) /dev/null
+set env(INPUTRC) /dev/null
+set env(BASH_SILENCE_DEPRECATION_WARNING) 1
+set env(OLLAMA_MODEL) qwen2.5:7b
+set stty_init "cols 80 rows 23"
+encoding system utf-8
+spawn -noecho asciinema rec --quiet --return --overwrite --window-size 80x23 \
+    --output-format asciicast-v3 --command {env PS1='$ ' /bin/bash --noprofile --norc -i} target/session.cast
+fconfigure $spawn_id -encoding utf-8
+expect_before timeout {exit 1} eof {exit 1}
+
+proc type_line {line} {
+    foreach c [split $line ""] {
+        send -- $c
+        after 38
+    }
+    after 180
+    send -- "\r"
+}
+
+expect -exact {$ }
+type_line {cat examples/release/handoff.md}
+expect -exact {$ }
+after 950
+type_line {./mcp-firewall demo}
+foreach question {
+    {Which test failed in build.log?}
+    {Read handoff.md and summarize it.}
+    {Which target is in deploy.env?}
+    {Run pwd.}
+} {
+    expect -exact "›"
+    after 600
+    type_line $question
+}
+expect -exact "›"
+after 1900
+type_line {/quit}
+expect -exact {$ }
+after 400
+expect_before
+send -- "\004"
+expect eof
+exit [lindex [wait] 3]

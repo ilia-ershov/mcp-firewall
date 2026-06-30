@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101215">
+  <meta name="description" content="A terminal recording of Qwen using an MCP filesystem server through mcp-firewall.">
+  <title>mcp-firewall demo · Qwen 2.5 / Ollama</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/asciinema-player.css">
+  <style>
+    body {
+      margin: 0;
+      background: #101215;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    main {
+      width: min(100vw, 1180px);
+      height: 100vh;
+      height: 100dvh;
+    }
+    .ap-wrapper { align-items: center }
+    .ap-player {
+      --term-color-background: #101215;
+      --term-color-foreground: #edeff1;
+      --term-color-8: #a7b0bb;
+      --term-color-1: #ff847d;
+      --term-color-2: #85dba0;
+      --term-color-3: #ffcd7b;
+      --term-color-6: #85c7ff;
+    }
+    a { color: #85c7ff }
+  </style>
+</head>
+<body>
+  <main aria-label="Recorded terminal session"></main>
+  <noscript><a href="demo.cast" download>Download the terminal recording</a></noscript>
+  <script src="vendor/asciinema-player.min.js"></script>
+  <script>
+    const autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const player = AsciinemaPlayer.create('demo.cast', document.querySelector('main'), {
+      fit: 'both',
+      theme: 'terminal',
+      terminalLineHeight: 1.35,
+      controls: true,
+      autoPlay: autoplay,
+      poster: autoplay ? undefined : 'npt:21.8',
+      preload: true
+    });
+  </script>
+</body>
+</html>

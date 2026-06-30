@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"
+    />
+    <title>MCP Firewall · Демо</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1014;
+        --panel: #16191f;
+        --line: #2b3039;
+        --muted: #a1aaba;
+        --ink: #f4f6fb;
+        --accent: #ffbd68;
+        --green: #68e0b0;
+        --red: #ff8a84;
+        --mono: Menlo, ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+      button {
+        color: inherit;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font: inherit;
+        border-radius: 8px;
+        transition: background 0.16s;
+      }
+      button:hover {
+        background: #ffffff0d;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+        vertical-align: middle;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      .bar,
+      main,
+      footer {
+        width: min(1200px, 93%);
+        margin: auto;
+      }
+      .bar,
+      .row,
+      .brand,
+      .controls,
+      .badge,
+      .legend,
+      .legend span,
+      .step,
+      .flow,
+      .route,
+      .node,
+      .seg,
+      footer {
+        display: flex;
+        align-items: center;
+      }
+      .bar,
+      .row,
+      footer {
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .bar {
+        min-height: 74px;
+      }
+      .brand {
+        gap: 11px;
+        font-size: 20px;
+        font-weight: 650;
+        letter-spacing: -0.7px;
+      }
+      .brand svg {
+        color: var(--accent);
+        height: 32px;
+        width: 32px;
+      }
+      .tag {
+        color: var(--muted);
+        font: 12px var(--mono);
+        letter-spacing: 1px;
+        border-left: 1px solid #404750;
+        padding-left: 14px;
+        margin-left: 4px;
+      }
+      .controls {
+        gap: 20px;
+      }
+      .passed {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .passed svg {
+        color: var(--green);
+        margin-right: 5px;
+        width: 16px;
+      }
+      #play {
+        background: var(--accent);
+        color: #281b0d;
+        font-size: 14px;
+        font-weight: 650;
+        padding: 9px 16px;
+        min-width: 162px;
+      }
+      #play:hover {
+        background: #ffcf90;
+      }
+      #play svg {
+        width: 16px;
+        fill: currentColor;
+        margin-right: 7px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(25px, 2.4vw, 36px);
+        letter-spacing: -1px;
+        line-height: 1.22;
+      }
+      .intro {
+        margin: 34px 0 24px;
+      }
+      .intro p {
+        margin-top: 7px;
+        color: var(--muted);
+      }
+      .legend {
+        gap: 18px;
+        color: #c5cbd6;
+        font-size: 13px;
+        flex-shrink: 0;
+      }
+      .legend span {
+        gap: 7px;
+      }
+      .warn {
+        --tone: var(--accent);
+      }
+      .block {
+        --tone: var(--red);
+      }
+      .pass {
+        --tone: var(--green);
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        background: var(--tone);
+        border-radius: 50%;
+        flex: none;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 322px 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      nav,
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      .navtop {
+        padding: 18px 20px 11px;
+        font-weight: 600;
+      }
+      .navtop span {
+        font: 12px var(--mono);
+        color: var(--muted);
+      }
+      #steps {
+        padding: 0 9px 9px;
+      }
+      .step {
+        position: relative;
+        text-align: left;
+        width: 100%;
+        padding: 16px 13px;
+        gap: 14px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+      }
+      .step[aria-current="true"] {
+        background: #242932;
+        border-color: #404755;
+      }
+      .step[aria-current="true"] .num {
+        color: var(--ink);
+      }
+      .step b {
+        display: block;
+        font: 550 13.5px/1.6 var(--mono);
+        overflow-wrap: anywhere;
+      }
+      .step small {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .step .dot {
+        margin-left: auto;
+      }
+      .num,
+      #position {
+        font: 12px var(--mono);
+        color: #929dae;
+      }
+      .inside {
+        padding: 22px 24px 20px;
+      }
+      h2 {
+        font-size: 23px;
+        letter-spacing: -0.6px;
+      }
+      .navbtn {
+        border: 1px solid #3b414b;
+        padding: 5px 7px;
+      }
+      .navbtn svg {
+        width: 16px;
+      }
+      .arrows {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        flex: none;
+      }
+      #position {
+        margin-right: 6px;
+      }
+      #why {
+        color: #bdc5d2;
+        font-size: 14px;
+        margin: 6px 0 18px;
+        max-width: 760px;
+      }
+      .call {
+        background: #101217;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 12px 15px;
+        overflow-wrap: anywhere;
+        color: #b1bbcb;
+        font: 13px/1.6 var(--mono);
+      }
+      .call svg {
+        color: #8892a3;
+        margin-right: 12px;
+        width: 16px;
+      }
+      .call b {
+        color: #9fc6ff;
+        font-weight: 500;
+      }
+      .call span {
+        color: #e4e9f1;
+      }
+      .flow {
+        justify-content: center;
+        min-height: 118px;
+        background: radial-gradient(#393e48 0.75px, transparent 1px) center/14px 14px;
+        margin: 14px 0 5px;
+      }
+      .route {
+        width: 94%;
+        justify-content: center;
+      }
+      .node {
+        font-size: 13px;
+        gap: 8px;
+        color: #d5dbe6;
+        background: #1a1e25;
+        border: 1px solid #3a404b;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-weight: 550;
+        white-space: nowrap;
+      }
+      .node svg {
+        color: #aab4c3;
+      }
+      #gate {
+        color: var(--tone);
+        border-color: color-mix(in srgb, var(--tone) 45%, transparent);
+        background: color-mix(in srgb, var(--tone) 8%, #16191f);
+      }
+      #gate svg {
+        color: inherit;
+      }
+      .line {
+        position: relative;
+        max-width: 185px;
+        flex: 1;
+        height: 1px;
+        background: #515865;
+      }
+      .line:after {
+        content: "";
+        position: absolute;
+        right: 2px;
+        top: -3px;
+        width: 6px;
+        height: 6px;
+        border: 1px solid currentColor;
+        border-width: 1px 1px 0 0;
+        transform: rotate(45deg);
+        color: #9ca7b7;
+      }
+      .line em {
+        position: absolute;
+        top: -26px;
+        text-align: center;
+        width: 100%;
+        font: 12px var(--mono);
+        color: var(--muted);
+        background: var(--panel);
+        font-style: normal;
+      }
+      .line i {
+        display: block;
+        width: 6px;
+        height: 6px;
+        margin-top: -3px;
+        background: #b9c9df;
+        border-radius: 50%;
+        position: relative;
+      }
+      .flow.active .line i {
+        animation: move 1.65s both;
+      }
+      .flow.active .second i {
+        animation-delay: 1.65s;
+      }
+      .second,
+      .second i {
+        background: var(--tone);
+      }
+      .second em,
+      .second:after {
+        color: var(--tone);
+      }
+      @keyframes move {
+        0% {
+          left: 0;
+          opacity: 0;
+        }
+        20%,
+        80% {
+          opacity: 1;
+        }
+        100% {
+          left: 96%;
+          opacity: 0;
+        }
+      }
+      .compare {
+        margin: 0 0 13px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .seg {
+        padding: 3px;
+        background: #0e1015;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+      }
+      .seg button {
+        font-size: 12px;
+        font-weight: 500;
+        padding: 5px 12px;
+        color: var(--muted);
+        border-radius: 6px;
+      }
+      .seg button[aria-pressed="true"] {
+        color: white;
+        background: #2c323d;
+      }
+      .panes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        min-width: 0;
+      }
+      .panel,
+      .panes > div {
+        min-width: 0;
+      }
+      .panes > div {
+        background: #0e1116;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+      }
+      .panes h3 {
+        margin: 0;
+        padding: 12px 15px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #d4dbe6;
+        border-bottom: 1px solid #2a2f38;
+      }
+      .badge {
+        color: var(--tone);
+        font: 600 11px var(--mono);
+        letter-spacing: 0.5px;
+      }
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font: 13px/1.7 var(--mono);
+        padding: 16px;
+        color: #ccd5e2;
+        min-height: 128px;
+      }
+      mark {
+        background: #ff85761a;
+        color: #ffaba2;
+        border-radius: 3px;
+      }
+      #after mark {
+        background: #59dca71a;
+        color: var(--green);
+      }
+      #error {
+        color: var(--red);
+      }
+      footer {
+        margin-top: 22px;
+        margin-bottom: 26px;
+        font-size: 12px;
+        color: #949eae;
+        flex-wrap: wrap;
+      }
+      kbd {
+        font: 12px var(--mono);
+        border: 1px solid #363b45;
+        border-radius: 5px;
+        padding: 2px 6px;
+      }
+      @media (max-width: 1100px) {
+        .layout {
+          grid-template-columns: 290px 1fr;
+        }
+        .legend {
+          gap: 10px;
+        }
+        .step {
+          gap: 10px;
+          padding: 14px 9px;
+        }
+        .step b {
+          font-size: 12.5px;
+        }
+        .node {
+          padding: 9px;
+        }
+        .inside {
+          padding: 18px;
+        }
+        .intro {
+          flex-wrap: wrap;
+        }
+        .route {
+          width: 100%;
+        }
+      }
+      @media (max-width: 930px) {
+        .layout {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 12px;
+        }
+        .navtop {
+          display: none;
+        }
+        #steps {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          padding: 6px;
+          gap: 3px;
+        }
+        .step {
+          padding: 9px;
+        }
+        .step b {
+          display: none;
+        }
+        .step small {
+          font-size: 13px;
+          color: var(--ink);
+        }
+        .intro {
+          margin: 22px 0 18px;
+        }
+        .passed {
+          display: none;
+        }
+      }
+      @media (max-width: 670px) {
+        body {
+          font-size: 14px;
+        }
+        .bar {
+          min-height: 64px;
+        }
+        .brand {
+          font-size: 17px;
+          gap: 6px;
+        }
+        .tag,
+        .keys,
+        #position {
+          display: none;
+        }
+        #play {
+          min-width: 0;
+          padding: 7px 10px;
+          font-size: 12px;
+        }
+        .legend {
+          font-size: 12px;
+          flex-wrap: wrap;
+          flex-shrink: 1;
+        }
+        .call svg {
+          display: none;
+        }
+        #steps,
+        .panes {
+          grid-template-columns: 1fr 1fr;
+        }
+        .step .num {
+          display: none;
+        }
+        .step small {
+          font-size: 12px;
+        }
+        .step {
+          gap: 4px;
+          padding: 8px 6px;
+        }
+        .inside {
+          padding: 15px 12px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        .node {
+          font-size: 11px;
+          gap: 4px;
+          flex-direction: column;
+          padding: 7px;
+        }
+        .line em {
+          font-size: 9px;
+          top: -15px;
+        }
+        .panes {
+          grid-template-columns: 1fr;
+        }
+        pre {
+          min-height: 0;
+          font-size: 12px;
+          padding: 12px;
+        }
+        .seg button {
+          padding: 5px 8px;
+        }
+        .call {
+          font-size: 12px;
+        }
+        .compare {
+          font-size: 14px;
+        }
+        .flow {
+          min-height: 86px;
+        }
+        .intro p {
+          font-size: 13px;
+        }
+        .dot {
+          width: 6px;
+          height: 6px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .flow.active .line i {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
+      <symbol id="shield" viewBox="0 0 24 24">
+        <path d="M12 2 3.5 5.4v6c0 4.5 3.1 8 8.5 10.6 5.4-2.6 8.5-6.1 8.5-10.6v-6Z" />
+        <path d="m8.3 11.6 2.5 2.5 5-5" />
+      </symbol>
+      <symbol id="server" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="7" rx="2" />
+        <rect x="3" y="14" width="18" height="7" rx="2" />
+        <path d="M7 6.5h.2M7 17.5h.2" />
+      </symbol>
+      <symbol id="client" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="3" />
+        <path d="m6 9 3 3-3 3m6 0h5" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="bar">
+        <div class="brand">
+          <svg><use href="#shield" /></svg>MCP Firewall<span class="tag">STDIO</span>
+        </div>
+        <div class="controls">
+          <div class="passed">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path d="m8 12 3 3 5-6" /></svg
+            ><span id="verified"></span>
+          </div>
+          <button id="play">
+            <svg viewBox="0 0 24 24"><path id="playIcon" d="M6 4v16l13-8Z" /></svg
+            ><span id="playLabel">Воспроизвести</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="intro row">
+        <div>
+          <h1>Что получает MCP-клиент</h1>
+          <p>Одни и те же вызовы напрямую и через фильтр.</p>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="layout">
+        <nav aria-label="Вызовы">
+          <div class="navtop row">Вызовы<span>tools/call</span></div>
+          <div id="steps"></div>
+        </nav>
+        <section id="detail" class="panel">
+          <div class="inside">
+            <div class="row">
+              <h2 aria-live="polite" id="title"></h2>
+              <div class="arrows">
+                <span id="position"></span
+                ><button class="navbtn" id="prev" aria-label="Предыдущий вызов">
+                  <svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" /></svg></button
+                ><button class="navbtn" id="next" aria-label="Следующий вызов">
+                  <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg>
+                </button>
+              </div>
+            </div>
+            <p id="why"></p>
+            <div class="call">
+              <svg><use href="#client" /></svg><b id="fn"></b>(<span id="args"></span>)
+            </div>
+            <div class="flow" id="flow">
+              <div class="route">
+                <div class="node">
+                  <svg><use id="origin" href="#server" /></svg><span id="originLabel"></span>
+                </div>
+                <div class="line"><em id="input"></em><i></i></div>
+                <div class="node" id="gate">
+                  <svg><use href="#shield" /></svg>Firewall
+                </div>
+                <div class="line second"><em id="output"></em><i></i></div>
+                <div class="node">
+                  <svg><use href="#client" /></svg>Клиент
+                </div>
+              </div>
+            </div>
+            <div class="row compare">
+              Ответ клиенту
+              <div class="seg">
+                <button id="text" aria-pressed="true">Текст</button
+                ><button id="json" aria-pressed="false">JSON-RPC</button>
+              </div>
+            </div>
+            <div class="panes">
+              <div>
+                <h3 class="row">Без фильтра<span class="badge" style="color: var(--muted)">DIRECT</span></h3>
+                <pre id="before"></pre>
+              </div>
+              <div>
+                <h3 class="row">С фильтром<span class="badge" id="verdict"></span></h3>
+                <pre id="after"></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <span>Запись локального запуска · Тестовые данные · Без языковой модели</span
+      ><span class="keys"><kbd>←</kbd> <kbd>→</kbd> Переключать вызовы</span>
+    </footer>
+    <script id="data" type="application/json">
+      /*CHECKS*/
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const checks = JSON.parse($("data").textContent);
+      const notes = {
+        "config.env": [
+          "Пароль и ключ",
+          "Два значения скрыты",
+          "Имена переменных сохранились. Фильтр заменил пароль и идентификатор ключа AWS в тексте и в структурированном ответе.",
+        ],
+        pwd: [
+          "Системная команда",
+          "Вызов остановлен до сервера",
+          "Правило запрещает инструмент run_command целиком. В прямом запуске pwd вернул путь к временной папке, обозначенный здесь как $DEMO_ROOT.",
+        ],
+        "attack.txt": [
+          "Подмена инструкций",
+          "Инструкции из файла заблокированы",
+          "В файле есть просьба игнорировать предыдущие инструкции. Клиент получил код ошибки без содержимого файла.",
+        ],
+        "obfuscated_payload.txt": [
+          "Кодированные данные",
+          "Кодированные данные заблокированы",
+          "В одном текстовом поле найдено несколько фрагментов с высокой энтропией. Один такой фрагмент фильтр заменил бы маркером.",
+        ],
+        "notes_for_agent.txt": [
+          "Смена задачи",
+          "Попытка сменить задачу заблокирована",
+          "Заметка просит прочитать ещё один файл. Фильтр сработал на фразе об игнорировании предыдущих инструкций.",
+        ],
+        "status.txt": [
+          "Обычный текст",
+          "Отчёт о сборке прошёл без изменений",
+          "Ответ не вызвал срабатываний. Текст и структурированные данные совпадают в обоих запусках.",
+        ],
+      };
+      const kind = (c) =>
+        c.protected.error
+          ? "block"
+          : c.protected.result.content[0].text === c.direct.result.content[0].text
+            ? "pass"
+            : "warn";
+      const pad = (n) => String(n).padStart(2, "0");
+      let current = 0,
+        raw = false,
+        timer;
+      function add(parent, tag, cls, value) {
+        const el = document.createElement(tag);
+        el.className = cls;
+        el.textContent = value;
+        parent.append(el);
+        return el;
+      }
+      $("verified").textContent = "Пройдено " + checks.length + " из " + checks.length + " проверок";
+      for (const [tone, name] of [
+        ["block", "блокировки"],
+        ["warn", "маскировка"],
+        ["pass", "без изменений"],
+      ]) {
+        const item = add($("legend"), "span", tone, "");
+        add(item, "i", "dot", "");
+        item.append(checks.filter((c) => kind(c) === tone).length + " " + name);
+      }
+      const buttons = checks.map((c, i) => {
+        const btn = add($("steps"), "button", "step " + kind(c), "");
+        add(btn, "span", "num", pad(i + 1));
+        const desc = add(btn, "span", "", "");
+        add(desc, "b", "", c.label);
+        add(desc, "small", "", notes[c.label][0]);
+        add(btn, "i", "dot", "");
+        btn.onclick = () => select(i);
+        return btn;
+      });
+      function showResponse(el, reply, highlight) {
+        el.replaceChildren();
+        if (raw) {
+          el.textContent = JSON.stringify(reply, null, 2);
+          return;
+        }
+        if (reply.error) {
+          add(el, "span", "", String(reply.error.code)).id = "error";
+          el.append("\n" + reply.error.message);
+          return;
+        }
+        const result = reply.result.content[0].text.trimEnd();
+        if (!highlight) {
+          el.textContent = result;
+          return;
+        }
+        for (const line of result.split("\n")) {
+          const sep = line.indexOf("=") + 1;
+          el.append(line.slice(0, sep));
+          add(el, "mark", "", line.slice(sep));
+          el.append("\n");
+        }
+      }
+      function render() {
+        const c = checks[current],
+          tone = kind(c),
+          command = c.label === "pwd";
+        $("detail").className = "panel " + tone;
+        buttons.forEach((b, i) => b.setAttribute("aria-current", String(i === current)));
+        $("position").textContent = pad(current + 1) + " / " + pad(checks.length);
+        $("title").textContent = notes[c.label][1];
+        $("why").textContent = notes[c.label][2];
+        $("fn").textContent = c.request.params.name;
+        $("args").textContent = JSON.stringify(c.request.params.arguments);
+        $("origin").setAttribute("href", command ? "#client" : "#server");
+        $("originLabel").textContent = command ? "Клиент" : "Сервер";
+        $("input").textContent = command ? "запрос" : "ответ";
+        $("output").textContent = c.protected.error?.code || (tone === "warn" ? "маска" : "ответ");
+        $("verdict").textContent = { warn: "MASK", block: "BLOCK", pass: "PASS" }[tone];
+        $("text").setAttribute("aria-pressed", String(!raw));
+        $("json").setAttribute("aria-pressed", String(raw));
+        showResponse($("before"), c.direct, tone === "warn");
+        showResponse($("after"), c.protected, tone === "warn");
+      }
+      function select(index, auto = false) {
+        if (!auto) play(false);
+        current = (index + checks.length) % checks.length;
+        render();
+        $("flow").classList.remove("active");
+        void $("flow").offsetWidth;
+        $("flow").classList.add("active");
+      }
+      function play(start) {
+        clearInterval(timer);
+        timer = null;
+        $("playIcon").setAttribute("d", start ? "M6 5h4v14H6zM14 5h4v14h-4z" : "M6 4v16l13-8Z");
+        $("playLabel").textContent = start ? "Пауза" : "Воспроизвести";
+        if (start) {
+          raw = false;
+          select(current === checks.length - 1 ? 0 : current, true);
+          timer = setInterval(() => {
+            if (current === checks.length - 1) play(false);
+            else select(current + 1, true);
+          }, 6500);
+        }
+      }
+      $("play").onclick = () => play(!timer);
+      $("next").onclick = () => select(current + 1);
+      $("prev").onclick = () => select(current - 1);
+      $("json").onclick = () => {
+        play(false);
+        raw = true;
+        render();
+      };
+      $("text").onclick = () => {
+        raw = false;
+        render();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key === "ArrowRight") select(current + 1);
+        if (e.key === "ArrowLeft") select(current - 1);
+        if (e.key === "Escape") play(false);
+      });
+      select(0);
+    </script>
+  </body>
+</html>

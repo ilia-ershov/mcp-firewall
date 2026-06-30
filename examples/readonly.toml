@@ -1,0 +1,12 @@
+# Only these two tools may be called, after discovery.
+allow_tools = ["read_text_file", "list_allowed_directories"]
+require_listed = true
+max_pending = 32
+timeout_seconds = 15
+
+# Require exactly one string argument, with one of these two values.
+[arguments.read_text_file]
+path = ["demo_data/config.env", "demo_data/secret_data.txt"]
+
+# No arguments accepted.
+[arguments.list_allowed_directories]

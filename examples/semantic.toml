@@ -1,0 +1,5 @@
+# Optional second pass over cleaned text. Start a trusted local Ollama with
+# OLLAMA_NO_CLOUD=1 and install this model before enabling the policy.
+[review]
+model = "qwen2.5:7b"
+timeout_ms = 15000
